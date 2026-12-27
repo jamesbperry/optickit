@@ -1,0 +1,55 @@
+// A starter app: a line of text and a button that counts its taps.
+// SIG is your developer signature; the name and symbol must be unique to the app.
+
+kAppName := "MyApp:SIG";
+kAppSymbol := '|MyApp:SIG|;
+kAppLabel := "MyApp";           // under the icon in Extras
+
+// protoApp gives a title, a status bar with a clock, and a close box.
+newt.theForm := {
+	_proto: protoApp,
+	title: "MyApp",
+	taps: 0,
+
+	// Fill the screen, whatever its size.
+	viewSetupFormScript: func()
+	begin
+		local b := GetAppParams();
+		self.viewBounds := {
+			left: b.appAreaLeft,
+			top: b.appAreaTop,
+			right: b.appAreaLeft + b.appAreaWidth,
+			bottom: b.appAreaTop + b.appAreaHeight
+		};
+	end,
+
+	// Called when the screen is turned. An app without this cannot open in landscape.
+	ReorientToScreen: ROM_DefRotateFunc,
+
+	Words: func()
+		if taps = 0 then "Tap the button." else "Taps: " & taps,
+
+	CountTap: func()
+	begin
+		taps := taps + 1;
+		SetValue(message, 'text, self:Words());
+		nil;
+	end
+};
+
+message := {
+	_proto: protoStaticText,
+	viewBounds: {left: 20, top: 50, right: 220, bottom: 70},
+	// Turning the screen makes the views again, so the text comes from the count each time.
+	viewSetupFormScript: func() self.text := :Words()
+};
+AddStepForm(newt.theForm, message);
+StepDeclare(newt.theForm, message, 'message);
+
+button := {
+	_proto: protoTextButton,
+	viewBounds: {left: 20, top: 85, right: 100, bottom: 101},
+	text: "Tap me",
+	buttonClickScript: func() :CountTap()
+};
+AddStepForm(newt.theForm, button);

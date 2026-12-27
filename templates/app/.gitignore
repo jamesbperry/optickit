@@ -1,0 +1,3 @@
+# Built from newton/src by newton/build.sh
+newton/build/
+.DS_Store

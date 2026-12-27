@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# The shared bin/newton (optickit), with this project's app and commands.
+# "bin/newton help" lists them all.
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+. "$here/newton-dev.sh"
+export NEWTON_PROJECT="$here/../newton/newton.sh"
+exec "$NEWTON_DEV/bin/newton" "$@"
