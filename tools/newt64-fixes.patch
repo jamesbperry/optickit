@@ -1,3 +1,5 @@
+Changes to newt64, under its own terms (LICENSES/NEWT0.txt). Not MIT: see THIRD-PARTY.md.
+
 diff --git a/src/newt_core/NewtBC.c b/src/newt_core/NewtBC.c
 index 7d7d08e..ad1531e 100755
 --- a/src/newt_core/NewtBC.c

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Follows Einstein's Toolkit, copyright Paul Guyot and Matthias Melcher. Not MIT: see THIRD-PARTY.md.
 ;
 newt.buildOK := true;
 end
@@ -26,6 +28,7 @@ if newt.theForm <> NIL then newt.app.parts[0].data.theForm := newt.theForm;
 if kAppSymbol exists then newt.app.parts[0].data.app := kAppSymbol;
 if kAppName exists then newt.app.name := kAppName;
 if kAppLabel exists then newt.app.parts[0].data.text := kAppLabel;
+if kAppIcon exists then newt.app.parts[0].data.icon := kAppIcon;
 // Unlike the Toolkit: no package if the script raised an exception
 if newt.buildOK then begin
     newt:writePkg();

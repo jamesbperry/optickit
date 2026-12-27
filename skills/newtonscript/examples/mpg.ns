@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright Paul Guyot and Matthias Melcher (Einstein). Not MIT: see THIRD-PARTY.md.
 //
 // This little app calculates the range of a car in mpg,
 // "miles per gallon", based on the distance driven and 

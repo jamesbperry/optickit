@@ -25,10 +25,8 @@ project built on it, and shows how the parts are used.
 
        ln -s "$PWD/skills/newtonscript" ~/.claude/skills/newtonscript
 
-## Whose work is in here
+## Licence
 
-- `tools/toolkit/prelude.ns` and `toolkit-ext.ns` come from
-  [Einstein](https://github.com/pguyot/Einstein) (GPL-2.0-or-later), and the constants in the
-  first from Apple's Newton 2.1 platform file.
-- `skills/newtonscript/references/` is converted from Apple's manuals, sample code and
-  articles, which remain Apple's.
+MIT ([`LICENSE`](LICENSE)), except for the files listed in [`THIRD-PARTY.md`](THIRD-PARTY.md):
+some build files and examples come from Einstein (GPL) and newt64, and the manuals are
+Apple's. An app built with these tools is yours to license as you like.

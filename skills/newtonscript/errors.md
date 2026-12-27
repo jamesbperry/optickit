@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: GPL-2.0-or-later. Copyright Paul Guyot and Matthias Melcher (Einstein). Not MIT: see THIRD-PARTY.md. -->
+
 # Newton error codes
 
 Error numbers you may see on the Newton screen or in exception data, with their messages.
