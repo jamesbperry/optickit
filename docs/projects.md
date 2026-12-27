@@ -23,7 +23,7 @@ your developer signature):
 | File | What it is |
 |---|---|
 | `newton/src/app.ns` | The app: start here |
-| `newton/src/icon.txt` | Its icon in Extras, one character a pixel (`tools/newton-icon.py`) |
+| `newton/src/icon.png` | Its icon in Extras: black, white and transparent, 25 by 25 pixels or so (`tools/newton-icon.py`) |
 | `newton/build.sh` | Builds the package. Add further source files beside `app.ns` there |
 | `newton/newton.sh` | The app's settings and its own `bin/newton` commands |
 | `bin/newton` | Runs the shared `bin/newton` with that file |

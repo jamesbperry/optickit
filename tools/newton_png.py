@@ -10,50 +10,81 @@
   newton_png.py sheet OUT IN...          the pictures side by side, to look at several at once
 
 It reads and writes 8-bit gray PNGs, which is what the emulator's screenshot command makes.
+(read_rgba, for newton-icon.py, reads the other 8-bit kinds too.)
 """
 import struct
 import sys
 import zlib
 
 
-def read(path):
+def decode(path):
+    """Width, height, colour type, rows of raw 8-bit samples, palette and its alphas."""
     data = open(path, "rb").read()
     if data[:8] != b"\x89PNG\r\n\x1a\n":
         raise SystemExit(f"{path}: not a PNG")
-    pos, idat, w, h = 8, b"", 0, 0
+    pos, idat, w, h, color, plte, trns = 8, b"", 0, 0, 0, b"", b""
     while pos < len(data):
         n, kind = struct.unpack(">I4s", data[pos:pos + 8])
         body = data[pos + 8:pos + 8 + n]
         if kind == b"IHDR":
-            w, h, depth, color = struct.unpack(">IIBB", body[:10])
-            if (depth, color) != (8, 0):
-                raise SystemExit(f"{path}: only 8-bit gray PNGs are read here")
+            w, h, depth, color, _, _, interlaced = struct.unpack(">IIBBBBB", body)
+            if depth != 8 or interlaced:
+                raise SystemExit(f"{path}: only PNGs with 8 bits a sample, not interlaced, are read here")
+        elif kind == b"PLTE":
+            plte = body
+        elif kind == b"tRNS":
+            trns = body
         elif kind == b"IDAT":
             idat += body
         pos += 12 + n
     raw = zlib.decompress(idat)
-    rows, prev = [], bytes(w)
+    bpp = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[color]
+    n = w * bpp
+    rows, prev = [], bytes(n)
     for y in range(h):
-        f = raw[y * (w + 1)]
-        line = bytearray(raw[y * (w + 1) + 1:(y + 1) * (w + 1)])
+        f = raw[y * (n + 1)]
+        line = bytearray(raw[y * (n + 1) + 1:(y + 1) * (n + 1)])
         if f == 1:
-            for x in range(1, w):
-                line[x] = (line[x] + line[x - 1]) & 255
+            for x in range(bpp, n):
+                line[x] = (line[x] + line[x - bpp]) & 255
         elif f == 2:
-            for x in range(w):
+            for x in range(n):
                 line[x] = (line[x] + prev[x]) & 255
         elif f == 3:
-            for x in range(w):
-                line[x] = (line[x] + ((line[x - 1] if x else 0) + prev[x]) // 2) & 255
+            for x in range(n):
+                line[x] = (line[x] + ((line[x - bpp] if x >= bpp else 0) + prev[x]) // 2) & 255
         elif f == 4:
-            for x in range(w):
-                a, b, c = (line[x - 1] if x else 0), prev[x], (prev[x - 1] if x else 0)
+            for x in range(n):
+                a, b, c = (line[x - bpp] if x >= bpp else 0), prev[x], (prev[x - bpp] if x >= bpp else 0)
                 p = a + b - c
                 pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
                 line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
         rows.append(bytes(line))
         prev = rows[-1]
+    return w, h, color, rows, plte, trns
+
+
+def read(path):
+    w, h, color, rows, _, _ = decode(path)
+    if color != 0:
+        raise SystemExit(f"{path}: only 8-bit gray PNGs are read here")
     return w, h, rows
+
+
+def read_rgba(path):
+    """Width, height and rows of (red, green, blue, alpha), from any kind of 8-bit PNG."""
+    w, h, color, rows, plte, trns = decode(path)
+    # In gray and RGB pictures tRNS names the one see-through colour, two bytes a sample.
+    clear = trns[1::2] if color in (0, 2) else b""
+
+    def pixel(s):
+        if color == 3:
+            i = s[0]
+            return (*plte[i * 3:i * 3 + 3], trns[i] if i < len(trns) else 255)
+        alpha = s[-1] if color in (4, 6) else 0 if s == clear else 255
+        return (s[0], s[0], s[0], alpha) if color in (0, 4) else (*s[:3], alpha)
+    bpp = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[color]
+    return w, h, [[pixel(r[x:x + bpp]) for x in range(0, w * bpp, bpp)] for r in rows]
 
 
 def write(path, rows):

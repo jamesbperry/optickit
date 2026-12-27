@@ -8,7 +8,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$here/build"
 # In the order they are needed: what a file uses comes before it.
 {
-    "$NEWTON_DEV/tools/newton-icon.py" "$here/src/icon.txt"
+    "$NEWTON_DEV/tools/newton-icon.py" "$here/src/icon.png"
     cat "$here/src/app.ns"
 } > "$here/build/MyApp.ns"
 "$NEWTON_DEV/tools/newton-build.sh" "$here/build/MyApp.ns" "${1:-$here/build/MyApp.pkg}"
